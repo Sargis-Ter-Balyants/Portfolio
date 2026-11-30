@@ -145,12 +145,12 @@ export default function Home() {
                         games just for fun and experience, but the most important one...a person with humor :)
                     </div>
                     <div className="pfp-container">
-                        <Image
+                        {/* <Image
                             className="profile-image"
                             src={IMAGES.pfp}
                             alt="Profile Image"
                             priority
-                        />
+                        /> */}
                     </div>
                 </div>
             </section>

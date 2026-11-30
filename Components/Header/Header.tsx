@@ -111,6 +111,7 @@ const Header = () => {
                                 {t("contact_me")}
                             </Link>
                         </div>
+                        <div className="language-switcher"></div>
                         <select
                             name="language"
                             id="language"
