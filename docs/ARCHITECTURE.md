@@ -8,6 +8,8 @@ The Next.js App Router serves public Server Components, route handlers, and the 
 
 Publishing changes are visible on the next server request. Public data is read on demand so draft transitions are immediate. Server actions revalidate the root layout to clear the calling client's Router Cache. Nonce-based CSP requires dynamic HTML. No sensitive settings are exposed as editable content.
 
+Project edits and publication operations advance a database revision counter. Manual and automatic saves require the revision loaded by the editor. New documents and older records without a stored revision start at zero. Autosave is available only for saved drafts. The shared server-side publication check applies to both the status selector and the direct Publish action.
+
 Next.js 16 and React 19 replace the original stack. The application runs on Node 24. Tailwind and CSS tokens replaced SCSS. The existing Axios, Express, Multer, duplicate internationalization libraries, legacy JWT library, Font Awesome packages and obsolete UI helpers were removed. The native fetch API replaced Axios. The workspace uses native form controls and dialogs. Webpack is explicitly selected for the production build and has the same application entry points as development.
 
 Portrait and project imagery come from the repository. Profile and experience text comes from the supplied CV. Project titles and links come from the legacy export. Older projects generally lack long-form case studies or verified outcomes, so those sections are optional.

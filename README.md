@@ -40,3 +40,8 @@ Integration and browser tests start isolated MongoDB replica sets and can downlo
 - [Admin guide](docs/ADMIN_GUIDE.md)
 - [Baseline audit](docs/BASELINE.md)
 - [Verification and performance results](docs/VERIFICATION.md)
+- [Production checklist](docs/PRODUCTION_CHECKLIST.md)
+- [Credential rotation](docs/CREDENTIAL_ROTATION.md)
+- [Three-way content reconciliation](docs/CONTENT_RECONCILIATION.md)
+- [Phase-two release notes](docs/RELEASE_NOTES.md)
+- [Rollback runbook](docs/ROLLBACK.md)

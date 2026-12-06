@@ -15,7 +15,7 @@ npm run migrate -- --apply
 
 The apply command requires `MONGODB_URI` and a separate `MIGRATION_TARGET` matching the database name. Run first against an isolated replica set and storage target. The second execution should report zero imports and the expected existing count. The report includes source and destination counts, duplicate and conflict counts, and row numbers for failures. Legacy ID is the import identity. An unrelated slug collision requires manual review. Existing destination content is preserved. Avoid running concurrent imports or editing referenced taxonomy while the import runs.
 
-To include the historical database, configure a dedicated read-only `LEGACY_MONGODB_URI` and run commands with `--with-legacy-db`. The target connection must be separate. The script reads only the projects collection. A matching database row is skipped when its ID or normalized link matches a bundled entry. The application uses `portfolio_projects`, leaving the legacy collection available for inspection and rollback.
+To include the historical database, use [the three-way reconciliation workflow](CONTENT_RECONCILIATION.md) with a fresh read-only `LEGACY_MONGODB_URI` and a separate destination connection. A database-assisted apply requires an approved candidate manifest. The application uses `portfolio_projects`, leaving the legacy collection available for inspection and rollback. Remote writes require `--allow-remote-write` and explicit release authorization.
 
 ## Back up and restore
 

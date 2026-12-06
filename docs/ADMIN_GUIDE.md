@@ -8,9 +8,13 @@ Open `/admin` and sign in with the configured GitHub owner account. The overview
 2. Add relevant Markdown descriptions and technical sections. Use plain Markdown and fenced code blocks. Add images as cover or gallery assets before embedding their media paths in Markdown.
 3. Assign category and technologies, choose a cover, add gallery items, and add external links. Drag to reorder gallery items or use the move buttons.
 4. Save with Draft status. Open Preview project to review the saved version privately and switch the preview language.
-5. Publish from Project actions or choose Published in the editor and save. Visit the public catalog to verify the result. A slug is fixed after first publication to preserve incoming links.
+5. Complete the English and Armenian title and summary. The readiness panel lists missing fields. Publish from Project actions or choose Published in the editor and save. Visit both public detail URLs to verify the result. A slug is fixed after first publication to preserve incoming links.
 6. Use Unpublish to return a project to Draft, Archive to hide it from public pages, or Restore as draft to reopen an archived project. Duplicate as draft creates a separate editable project. Deletion asks for explicit confirmation.
 7. To reorder featured projects, open the Featured view, select a project, and use the featured move controls or edit its display order. Only published projects appear in the homepage showcase.
+
+For a saved draft, turn on **Automatically save this draft** to save valid edits after two seconds. Publication still requires a separate action. An editor holding an older revision receives a conflict message. Copy any unsaved text you want to keep, reload, and reconcile the fields before saving again. Existing published legacy projects can be enriched without immediately filling every translation. Re-publishing a withdrawn project requires the current readiness check.
+
+Use **Type of work** for professional, independent, or experimental work. Use **Project formats** for mobile, SaaS, AI, games, or developer-tool filtering. Keep Aura Calculator, Brainrot Lab, and AllMighties in draft until their facts, images, and translations are confirmed. In the project list, select up to 20 rows and confirm a bulk archive or unpublish. **Activity history** shows recent workspace operations.
 
 ## Media and CV
 
