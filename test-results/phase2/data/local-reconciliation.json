@@ -1,0 +1,71 @@
+{
+  "mode": "read-only",
+  "inputs": {
+    "static": 21,
+    "legacyDatabase": 3,
+    "destination": 21
+  },
+  "sourceRevision": "fc97e76f92d680e952ec80bf96fcbbf68590f64844cdcfc7be51a51382d31f57",
+  "duplicateSourceIds": 1,
+  "candidateDraftIds": [
+    "200400000000000000000002"
+  ],
+  "issues": [
+    {
+      "source": "legacy-db",
+      "id": "200400000000000000000003",
+      "issue": "invalid-source-media"
+    },
+    {
+      "source": "static",
+      "id": "6636bf4a46858d004ad9f3b9",
+      "issue": "destination-values-differ",
+      "fields": [
+        "title"
+      ]
+    },
+    {
+      "source": "legacy-db",
+      "id": "200400000000000000000001",
+      "issue": "duplicate-or-conflicting-source",
+      "matches": [
+        "6636bf4a46858d004ad9f3b9"
+      ],
+      "fields": [
+        "active",
+        "category",
+        "duration",
+        "media",
+        "technologies",
+        "title"
+      ]
+    },
+    {
+      "source": "legacy-db",
+      "id": "200400000000000000000001",
+      "issue": "destination-identity-conflict",
+      "matches": [
+        "6b1598107b38d9fa9dd7d399"
+      ]
+    },
+    {
+      "source": "legacy-db",
+      "id": "200400000000000000000002",
+      "issue": "missing-destination"
+    },
+    {
+      "source": "legacy-db",
+      "id": "200400000000000000000003",
+      "issue": "missing-destination"
+    },
+    {
+      "source": "destination",
+      "id": "6b1598107b38d9fa9dd7d399",
+      "issue": "broken-destination-media",
+      "fields": [
+        "200400000000000000000004:missing-or-invalid-record"
+      ]
+    }
+  ],
+  "storageObjectsChecked": true
+}

@@ -1,0 +1,19 @@
+{
+  "mode": "apply",
+  "source": 21,
+  "databaseSource": 1,
+  "validated": 22,
+  "duplicates": 0,
+  "imported": 1,
+  "existing": 21,
+  "conflicts": 0,
+  "assets": 0,
+  "before": 21,
+  "after": 22,
+  "active": {
+    "true": 1,
+    "false": 0,
+    "absent": 21
+  },
+  "issues": []
+}

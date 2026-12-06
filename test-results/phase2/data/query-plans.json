@@ -1,0 +1,58 @@
+{
+  "featured": {
+    "stages": [
+      "LIMIT",
+      "FETCH",
+      "IXSCAN"
+    ],
+    "indexes": [
+      "status_1_featured_-1_order_1__id_1"
+    ],
+    "nReturned": 4,
+    "totalKeysExamined": 4,
+    "totalDocsExamined": 4,
+    "executionTimeMillis": 0
+  },
+  "catalog": {
+    "stages": [
+      "LIMIT",
+      "FETCH",
+      "IXSCAN"
+    ],
+    "indexes": [
+      "status_1_publishedAt_-1__id_-1"
+    ],
+    "nReturned": 12,
+    "totalKeysExamined": 12,
+    "totalDocsExamined": 12,
+    "executionTimeMillis": 0
+  },
+  "detail": {
+    "stages": [
+      "LIMIT",
+      "FETCH",
+      "IXSCAN"
+    ],
+    "indexes": [
+      "slug_1"
+    ],
+    "nReturned": 1,
+    "totalKeysExamined": 1,
+    "totalDocsExamined": 1,
+    "executionTimeMillis": 0
+  },
+  "substringSearch": {
+    "stages": [
+      "LIMIT",
+      "FETCH",
+      "IXSCAN"
+    ],
+    "indexes": [
+      "status_1_publishedAt_-1__id_-1"
+    ],
+    "nReturned": 4,
+    "totalKeysExamined": 21,
+    "totalDocsExamined": 21,
+    "executionTimeMillis": 0
+  }
+}

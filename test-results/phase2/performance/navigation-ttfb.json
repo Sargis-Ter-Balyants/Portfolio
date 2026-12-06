@@ -1,0 +1,82 @@
+{
+  "legacy /en": {
+    "samplesMs": [
+      95,
+      64,
+      92,
+      96,
+      113
+    ],
+    "medianMs": 95
+  },
+  "legacy /en/projects": {
+    "samplesMs": [
+      213,
+      192,
+      210,
+      205,
+      188
+    ],
+    "medianMs": 205
+  },
+  "legacy /en/contact-me": {
+    "samplesMs": [
+      81,
+      113,
+      109,
+      96,
+      115
+    ],
+    "medianMs": 109
+  },
+  "redesigned /en": {
+    "samplesMs": [
+      21,
+      23,
+      16,
+      15,
+      13
+    ],
+    "medianMs": 16
+  },
+  "redesigned /en/projects": {
+    "samplesMs": [
+      15,
+      14,
+      16,
+      16,
+      14
+    ],
+    "medianMs": 15
+  },
+  "redesigned /en/contact": {
+    "samplesMs": [
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "medianMs": 8
+  },
+  "redesigned /en/projects/hi-find": {
+    "samplesMs": [
+      11,
+      10,
+      9,
+      11,
+      11
+    ],
+    "medianMs": 11
+  },
+  "redesigned /am/projects": {
+    "samplesMs": [
+      14,
+      15,
+      15,
+      15,
+      14
+    ],
+    "medianMs": 15
+  }
+}
