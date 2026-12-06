@@ -668,6 +668,49 @@ dialog::backdrop {
 .filter-bar .search-field {
   flex-basis: 180px;
 }
+.catalog-more {
+  flex-basis: 100%;
+}
+.catalog-more summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  color: var(--primary);
+}
+.catalog-more-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(230px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.contact-profile {
+  padding: 1.45rem;
+  overflow-wrap: anywhere;
+}
+.contact-profile h2 {
+  font-size: 1.3rem;
+  margin-bottom: 0.45rem;
+}
+.contact-profile p {
+  color: var(--muted);
+}
+.contact-profile .social-links {
+  margin-top: 0.55rem;
+}
+@media (max-width: 760px) {
+  .contact-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 input:not([type="checkbox"], [type="radio"]),
 textarea,
 select {

@@ -54,6 +54,6 @@ export async function POST(request: Request) {
       );
     }
     reportError("media_upload_failed", error);
-    return errorResponse(422, "upload_failed");
+    return errorResponse(503, "storage_unavailable");
   }
 }

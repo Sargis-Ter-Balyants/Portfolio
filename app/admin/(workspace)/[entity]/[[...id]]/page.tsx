@@ -13,6 +13,7 @@ import { labels, makeForm } from "@/lib/admin-forms";
 import { AdminHeading } from "@/components/admin/heading";
 import { Editor } from "@/components/admin/editor";
 import { OperationButton } from "@/components/admin/operation";
+import { BulkProjects } from "@/components/admin/bulk-projects";
 import { runOperation, saveEditor } from "@/app/admin/actions";
 
 type Query = Record<string, string | string[] | undefined>;
@@ -120,14 +121,11 @@ export default async function ContentPage({
       )}
       <Editor
         key={`${key}:${id}`}
-        action={saveEditor.bind(
-          null,
-          key,
-          existing,
-          project?.updatedAt.toISOString() ?? "",
-        )}
+        action={saveEditor.bind(null, key, existing, project?.revision ?? 0)}
         sections={result.form}
         initial={result.initial}
+        project={key === "projects"}
+        existingDraft={project?.status === "draft"}
       />
       {!singleton && existing && !project && (
         <section className="panel admin-panel">
@@ -175,6 +173,58 @@ async function Listing({
       ["featured", projects && listing.featured ? "1" : ""],
       ["page", String(page)],
     ]);
+  const table = (
+    <div className="panel admin-table">
+      <table>
+        <thead>
+          <tr>
+            {projects && <th scope="col">Select</th>}
+            <th scope="col">Name</th>
+            {projects && (
+              <>
+                <th scope="col">Publication</th>
+                <th scope="col">Featured order</th>
+                <th scope="col">Updated</th>
+              </>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {listing.rows.map((row) => (
+            <tr key={row.id}>
+              {projects && (
+                <td>
+                  <input
+                    type="checkbox"
+                    name="project"
+                    value={row.id}
+                    aria-label={`Select ${row.name}`}
+                  />
+                </td>
+              )}
+              <td>
+                <Link href={`${href}/${row.id}`}>{row.name}</Link>
+              </td>
+              {"status" in row && (
+                <>
+                  <td>
+                    <span
+                      className="status-label"
+                      data-status={String(row.status)}
+                    >
+                      {String(row.status)}
+                    </span>
+                  </td>
+                  <td>{"order" in row ? String(row.order ?? "—") : "—"}</td>
+                  <td>{"updated" in row ? String(row.updated) : ""}</td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
   return (
     <>
       <AdminHeading
@@ -225,45 +275,11 @@ async function Listing({
         </button>
       </form>
       {listing.rows.length ? (
-        <div className="panel admin-table">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                {projects && (
-                  <>
-                    <th scope="col">Publication</th>
-                    <th scope="col">Featured order</th>
-                    <th scope="col">Updated</th>
-                  </>
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {listing.rows.map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    <Link href={`${href}/${row.id}`}>{row.name}</Link>
-                  </td>
-                  {"status" in row && (
-                    <>
-                      <td>
-                        <span
-                          className="status-label"
-                          data-status={String(row.status)}
-                        >
-                          {String(row.status)}
-                        </span>
-                      </td>
-                      <td>{"order" in row ? String(row.order ?? "—") : "—"}</td>
-                      <td>{"updated" in row ? String(row.updated) : ""}</td>
-                    </>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        projects ? (
+          <BulkProjects>{table}</BulkProjects>
+        ) : (
+          table
+        )
       ) : (
         <p className="empty-state">No matching records.</p>
       )}

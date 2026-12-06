@@ -3,6 +3,7 @@ const baseURL = "http://localhost:3317";
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  outputDir: "./test-results/playwright",
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,

@@ -20,7 +20,14 @@ export async function uploadAsset(
   input: unknown,
 ) {
   const { label, alt, replace } = meta.parse(input);
-  const processed = await prepareMedia(bytes, filename, mime);
+  let processed;
+  try {
+    processed = await prepareMedia(bytes, filename, mime);
+  } catch {
+    throw new CmsError(
+      "Upload a supported, valid image or PDF within the size limit.",
+    );
+  }
   if (processed.mime === "image/webp" && !alt.en && !alt.am)
     throw new CmsError("Enter alternative text in at least one language.");
   await connect();

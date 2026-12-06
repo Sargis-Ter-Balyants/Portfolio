@@ -15,7 +15,7 @@ import {
 import { transaction } from "@/lib/admin-service";
 import { allowRequest, errorResponse, privateHeaders } from "@/lib/guard";
 import { reportError } from "@/lib/log";
-import { AdminSession } from "@/lib/models";
+import { AdminSession, OAuthState } from "@/lib/models";
 import { ownerAllowed } from "@/lib/owner";
 import { origin } from "@/lib/seo";
 
@@ -36,7 +36,6 @@ export async function GET(request: Request) {
     });
     response.cookies.set(flowCookie(), "", {
       ...cookieOptions(),
-      path: "/api/auth/github/callback",
       maxAge: 0,
     });
     return response;
@@ -60,6 +59,11 @@ export async function GET(request: Request) {
     ) {
       return redirectTo("/admin/login?error=oauth");
     }
+    const state = await OAuthState.findOneAndDelete({
+      _id: tokenHash(returnedState.data),
+      expiresAt: { $gt: new Date() },
+    });
+    if (!state) return redirectTo("/admin/login?error=oauth");
     const response = await fetch(
       "https://github.com/login/oauth/access_token",
       {

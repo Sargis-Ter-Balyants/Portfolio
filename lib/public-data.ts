@@ -54,7 +54,8 @@ type CardRow = Pick<
   | "technologies"
   | "phase"
   | "kind"
->;
+  | "formats"
+> & { legacyId?: string };
 export async function cards(rows: CardRow[], locale: Locale) {
   if (!rows.length) return [];
   const [categories, technologies, media] = await Promise.all([
@@ -96,10 +97,13 @@ export async function cards(rows: CardRow[], locale: Locale) {
     technologies: row.technologies.flatMap((id) => technologyMap.get(id) ?? []),
     phase: row.phase,
     kind: row.kind,
+    formats: row.formats ?? [],
+    legacy: Boolean(row.legacyId),
   }));
 }
 export type ProjectCard = Awaited<ReturnType<typeof cards>>[number];
-const cardFields = "slug title summary cover category technologies phase kind";
+const cardFields =
+  "slug title summary cover category technologies phase kind formats legacyId";
 
 export async function featuredProjects(locale: Locale) {
   if (!process.env.MONGODB_URI) return [];
@@ -146,6 +150,11 @@ export async function catalog(locale: Locale, filters: Filters) {
       ? { technologies: selectedTech ? String(selectedTech._id) : "__missing" }
       : {}),
     ...(filters.phase ? { phase: filters.phase } : {}),
+    ...(filters.kind ? { kind: filters.kind } : {}),
+    ...(filters.format ? { formats: filters.format } : {}),
+    ...(filters.source
+      ? { legacyId: { $exists: filters.source === "legacy" } }
+      : {}),
     ...(phrase
       ? {
           $or: [

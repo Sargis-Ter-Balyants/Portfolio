@@ -3,6 +3,7 @@ import {
   blank,
   caseKeys,
   emptyProject,
+  formats,
   kinds,
   phases,
   sections,
@@ -35,6 +36,9 @@ export const labels: Record<EditorKey, string> = {
   settings: "Settings",
 };
 const titles: Record<string, string> = {
+  ai: "AI",
+  saas: "SaaS",
+  "developer-tool": "Developer tool",
   "in-development": "In development",
   "google-play": "Google Play",
   "app-store": "App Store",
@@ -108,6 +112,9 @@ export async function makeForm(key: EditorKey, id: string) {
           field("kind", "Type of work", "select", {
             required: true,
             options: options(kinds),
+          }),
+          field("formats", "Project formats", "many", {
+            options: options(formats),
           }),
           field("phase", "Project lifecycle", "select", {
             required: true,
@@ -358,7 +365,10 @@ export async function makeForm(key: EditorKey, id: string) {
         const value = item
           ? (data[root] as Record<string, EditorValue>)?.[item]
           : data[root];
-        return [name, value as EditorValue];
+        return [
+          name,
+          (name === "formats" ? (value ?? []) : value) as EditorValue,
+        ];
       }),
   );
   return {
@@ -370,7 +380,7 @@ export async function makeForm(key: EditorKey, id: string) {
             slug: string;
             status: string;
             featured: boolean;
-            updatedAt: Date;
+            revision?: number;
           })
         : null,
   };

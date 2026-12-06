@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import mongoose from "mongoose";
@@ -13,7 +13,14 @@ import { operate, storeEditor } from "../../lib/admin-service";
 import { emptyProject, filtersType } from "../../lib/content";
 import { connect } from "../../lib/db";
 import { getMedia } from "../../lib/media";
-import { Audit, Contact, initIndexes, Media, Project } from "../../lib/models";
+import {
+  Audit,
+  Contact,
+  initIndexes,
+  Media,
+  MediaCleanup,
+  Project,
+} from "../../lib/models";
 import {
   catalog,
   featuredProjects,
@@ -52,6 +59,26 @@ test("queries isolate drafts, publish, duplicate, unpublish and archive", async 
   };
   const id = await storeEditor("123", "projects", "", data);
   expect(await publicProject(data.slug)).toBeNull();
+  await expect(operate("123", "projects", id, "publish")).rejects.toThrow(
+    "Before publishing",
+  );
+  const original = await Project.findById(id).orFail().lean();
+  const bilingual = {
+    ...data,
+    title: { ...data.title, am: "Օրինակ" },
+    summary: { en: "Fixture summary.", am: "Փորձնական ամփոփում։" },
+  };
+  await storeEditor(
+    "123",
+    "projects",
+    id,
+    bilingual,
+    original.revision ?? 0,
+    true,
+  );
+  await expect(
+    storeEditor("123", "projects", id, data, original.revision ?? 0, true),
+  ).rejects.toThrow("changed after");
   await operate("123", "projects", id, "publish");
   expect(
     (await catalog("am", filtersType.parse({ q: "Integration" }))).total,
@@ -63,7 +90,7 @@ test("queries isolate drafts, publish, duplicate, unpublish and archive", async 
   expect((await catalog("en", filtersType.parse({}))).total).toBe(0);
   await operate("123", "projects", id, "archive");
   expect((await Project.findById(id))?.status).toBe("archived");
-  expect(await Audit.countDocuments({ target: id })).toBe(4);
+  expect(await Audit.countDocuments({ target: id })).toBe(5);
 });
 test("uploads and replaces signed images, protects selected media, and checks unauthorized POST", async () => {
   expect(
@@ -144,6 +171,30 @@ test("stores idempotent contact submissions even when SMTP fails", async () => {
   expect((await Contact.findOne({ requestId: body.requestId }))?.mail).toBe(
     "failed",
   );
+});
+
+test("reports a storage outage without publishing an incomplete upload", async () => {
+  const image = await sharp({
+    create: { width: 16, height: 16, channels: 3, background: "#223344" },
+  })
+    .png()
+    .toBuffer();
+  const blocked = join(media, "blocked");
+  await writeFile(blocked, "fixture");
+  process.env.MEDIA_LOCAL_DIRECTORY = blocked;
+  try {
+    await expect(
+      uploadAsset("123", image, "fixture.png", "image/png", {
+        label: "Storage outage fixture",
+        alt: { en: "Fixture", am: "" },
+        replace: "",
+      }),
+    ).rejects.toThrow();
+    expect(await Media.findOne({ label: "Storage outage fixture" })).toBeNull();
+    expect(await MediaCleanup.countDocuments()).toBeGreaterThan(0);
+  } finally {
+    process.env.MEDIA_LOCAL_DIRECTORY = media;
+  }
 });
 test("migrates every export record and verifies repeatability without overwriting owner edits", async () => {
   const rows = await readExport();

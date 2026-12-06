@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connect } from "./db";
@@ -17,7 +18,7 @@ const secure = () => origin()?.startsWith("https://") ?? false;
 export const sessionCookie = () =>
   secure() ? "__Host-portfolio-admin" : "portfolio-admin";
 export const flowCookie = () =>
-  secure() ? "__Secure-portfolio-oauth" : "portfolio-oauth";
+  secure() ? "__Host-portfolio-oauth" : "portfolio-oauth";
 export const cookieOptions = () => ({
   httpOnly: true,
   secure: secure(),
@@ -38,7 +39,9 @@ export function authConfigured() {
   );
 }
 
-export async function adminIdentity() {
+export const adminIdentity = cache(async function adminIdentity(
+  requireDatabase = false,
+) {
   if (!authConfigured()) return null;
   const token = (await cookies()).get(sessionCookie())?.value;
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
@@ -55,10 +58,11 @@ export async function adminIdentity() {
       ? session.owner
       : null;
   } catch (error) {
+    if (requireDatabase) throw error;
     reportError("session_lookup_failed", error);
     return null;
   }
-}
+});
 export async function requireAdmin() {
   const owner = await adminIdentity();
   if (!owner) redirect("/admin/login");

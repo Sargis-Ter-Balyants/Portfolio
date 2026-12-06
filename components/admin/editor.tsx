@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus, X } from "lucide-react";
-import { blank, linkKinds } from "@/lib/content";
+import { blank, linkKinds, publicationGaps, slugType } from "@/lib/content";
 import type {
   EditSection,
   EditorValue,
@@ -32,19 +32,32 @@ export function Editor({
   action,
   sections,
   initial,
+  project,
+  existingDraft,
 }: {
   action: Action;
   sections: EditSection[];
   initial: Data;
+  project?: boolean;
+  existingDraft?: boolean;
 }) {
   const [state, submit, pending] = useActionState(action, {});
   const [values, setValues] = useState(initial);
   const [lastServerValues, setLastServerValues] = useState(initial);
   const [baseline, setBaseline] = useState(() => buildPayload(initial));
+  const [autosave, setAutosave] = useState(false);
   const submitted = useRef(baseline);
+  const autoButton = useRef<HTMLButtonElement>(null);
+  const lastAttempt = useRef("");
   const form = useRef<HTMLFormElement>(null);
   const payload = buildPayload(values);
   const dirty = baseline !== payload;
+  const gaps = project
+    ? publicationGaps({
+        title: values.title as ReturnType<typeof blank>,
+        summary: values.summary as ReturnType<typeof blank>,
+      })
+    : [];
 
   if (buildPayload(lastServerValues) !== buildPayload(initial)) {
     setLastServerValues(initial);
@@ -104,6 +117,36 @@ export function Editor({
     if (invalid) invalid.focus();
   }, [state]);
 
+  useEffect(() => {
+    if (
+      !existingDraft ||
+      !autosave ||
+      !dirty ||
+      pending ||
+      values.status !== "draft" ||
+      !slugType.safeParse(values.slug).success ||
+      lastAttempt.current === payload
+    )
+      return;
+    const title = values.title as ReturnType<typeof blank>;
+    if (!title.en.trim() && !title.am.trim()) return;
+    const timer = window.setTimeout(() => {
+      if (!autoButton.current || !form.current?.checkValidity()) return;
+      lastAttempt.current = payload;
+      form.current.requestSubmit(autoButton.current);
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [
+    existingDraft,
+    autosave,
+    dirty,
+    pending,
+    payload,
+    values.slug,
+    values.status,
+    values.title,
+  ]);
+
   return (
     <form
       ref={form}
@@ -114,6 +157,29 @@ export function Editor({
       }}
     >
       <input type="hidden" name="data" value={payload} />
+      {project && (
+        <section
+          className="panel editor-progress"
+          aria-labelledby="project-readiness"
+        >
+          <h2 id="project-readiness">Publication readiness</h2>
+          <p>
+            {gaps.length
+              ? "Missing " + gaps.map(({ label }) => label).join(", ") + "."
+              : "English and Armenian titles and summaries are complete."}
+          </p>
+          {existingDraft && (
+            <label>
+              <input
+                type="checkbox"
+                checked={autosave}
+                onChange={(event) => setAutosave(event.target.checked)}
+              />{" "}
+              Automatically save this draft
+            </label>
+          )}
+        </section>
+      )}
       {sections.map(({ title, fields }) => (
         <fieldset
           className="panel editor-section"
@@ -137,6 +203,18 @@ export function Editor({
         </fieldset>
       ))}
       <div className="editor-toolbar">
+        {existingDraft && (
+          <button
+            ref={autoButton}
+            type="submit"
+            name="intent"
+            value="autosave"
+            hidden
+            tabIndex={-1}
+          >
+            Save draft automatically
+          </button>
+        )}
         <button type="submit" disabled={pending} className="button primary">
           {pending ? "Saving…" : "Save changes"}
         </button>

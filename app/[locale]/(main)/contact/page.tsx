@@ -3,6 +3,8 @@ import { pageLocale, type LocaleProps } from "@/lib/page-context";
 import { siteContent } from "@/lib/public-data";
 import { siteMetadata } from "@/lib/seo";
 import { ContactForm } from "@/components/site/contact-form";
+import { Socials } from "@/components/site/sections";
+import { local } from "@/lib/content";
 import en from "@/messages/en.json";
 import am from "@/messages/am.json";
 async function pageData(params: LocaleProps["params"]) {
@@ -39,18 +41,27 @@ export default async function Page({ params }: LocaleProps) {
         <h1>{title}</h1>
         <p>{description}</p>
       </header>
-      {site.settings.contactEnabled ? (
-        <ContactForm labels={labels} />
-      ) : (
-        <p className="empty-state">{text("disabled")}</p>
-      )}
-      {site.profile.publicEmail && (
-        <p>
-          <a className="text-link" href={`mailto:${site.profile.publicEmail}`}>
-            {site.profile.publicEmail}
-          </a>
-        </p>
-      )}
+      <div className="contact-layout">
+        {site.settings.contactEnabled ? (
+          <ContactForm labels={labels} />
+        ) : (
+          <p className="empty-state">{text("disabled")}</p>
+        )}
+        <aside className="panel contact-profile">
+          <h2>{local(site.profile.name, locale)}</h2>
+          <p>{local(site.profile.title, locale)}</p>
+          <p>{local(site.profile.location, locale)}</p>
+          {site.profile.publicEmail && (
+            <a
+              className="text-link"
+              href={`mailto:${site.profile.publicEmail}`}
+            >
+              {site.profile.publicEmail}
+            </a>
+          )}
+          <Socials profile={site.profile} locale={locale} />
+        </aside>
+      </div>
     </div>
   );
 }

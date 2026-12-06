@@ -10,7 +10,7 @@ test("loads the portfolio, switches theme and locale, and downloads the CV", asy
   await page.goto("/en");
   await expect(
     page.getByRole("heading", {
-      name: "Building software that solves real problems.",
+      name: "Full-stack engineering for complex products.",
     }),
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -139,22 +139,47 @@ test("rejects anonymous or expired admin sessions and protects direct endpoints"
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login$/);
 });
-test("edits, previews, publishes and archives a project, uploads media, and logs out", async ({
+test("completes the bilingual project workflow with private media and immediate public updates", async ({
   page,
   context,
+  request,
 }, info) => {
   const token = testSession(info.project.name + (info.retry ? "-retry" : ""));
   await context.addCookies([
     { name: "portfolio-admin", value: token, url: "http://localhost:3317" },
   ]);
+  await page.goto("/admin/media");
+  const assets: string[] = [];
+  for (const [index, filename] of ["hi-find.png", "book-app.png"].entries()) {
+    const label = `Browser upload ${info.project.name} ${info.retry} ${index}`;
+    await page
+      .getByLabel("Choose or drop a file")
+      .setInputFiles("assets/Projects Preview/" + filename);
+    await page.getByLabel("Asset name").fill(label);
+    await page.getByLabel("Alternative text in English").fill("Project view");
+    await page.getByLabel("Alternative text in Armenian").fill("??????? ????");
+    await page.getByRole("button", { name: "Upload file" }).click();
+    await expect(page.getByText("File saved.")).toBeVisible();
+    const path = await page
+      .locator(".media-card")
+      .filter({ hasText: label })
+      .locator("code")
+      .textContent();
+    expect((await request.get(path + "?w=384")).status()).toBe(404);
+    expect((await request.get(path + "?preview=1&w=384")).status()).toBe(401);
+    expect((await page.request.get(path + "?preview=1&w=384")).status()).toBe(
+      200,
+    );
+    assets.push(path!.split("/").at(-1)!);
+  }
   await page.goto("/admin/projects/new");
   const name = `Browser project ${info.project.name} ${info.retry}`;
   const slug = `browser-project-${info.project.name}-${info.retry}`;
+  const armenian = "????????? ???????";
+  const fields = (field: string) =>
+    page.getByRole("group", { name: field, exact: true });
   await page.getByLabel("URL slug").fill(slug);
-  await page
-    .getByRole("group", { name: "Title", exact: true })
-    .getByLabel("English")
-    .fill(name);
+  await fields("Title").getByLabel("English").fill(name);
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(
     page.getByRole("heading", { name: "Edit project" }),
@@ -163,52 +188,123 @@ test("edits, previews, publishes and archives a project, uploads media, and logs
   const preview = await page
     .getByRole("link", { name: "Preview project" })
     .getAttribute("href");
-  expect(preview).toBeTruthy();
   const publicRoute = `/en/projects/${slug}`;
-  expect((await page.request.get(publicRoute)).status()).toBe(404);
-  const privateView = await page.request.get(preview!);
-  expect(await privateView.text()).toContain(name);
-  await page
-    .getByRole("group", { name: "Summary", exact: true })
+  const armenianRoute = `/am/projects/${slug}`;
+  expect((await request.get(publicRoute)).status()).toBe(404);
+  expect((await request.get(preview!, { maxRedirects: 0 })).status()).toBe(307);
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByText(/Before publishing, add/)).toBeVisible();
+  await fields("Summary")
     .getByLabel("English")
     .fill("Browser workflow summary.");
+  await fields("Title").getByLabel("Armenian").fill(armenian);
+  await fields("Summary")
+    .getByLabel("Armenian")
+    .fill("??????? ???????????????");
+  await page.getByLabel("Cover image").selectOption(assets[0]);
+  await page.getByLabel("Add existing image").selectOption(assets[1]);
+  await page.getByLabel("Type of work").selectOption("independent");
+  await page.getByLabel("AI", { exact: true }).check();
+  const submitted = page.waitForRequest(
+    (req) => req.method() === "POST" && Boolean(req.headers()["next-action"]),
+  );
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
+  const action = await submitted;
+  const rejected = await request.post(edit, {
+    headers: {
+      "next-action": action.headers()["next-action"],
+      "content-type": action.headers()["content-type"],
+      origin: "http://localhost:3317",
+    },
+    data: action.postDataBuffer()!,
+    maxRedirects: 0,
+  });
+  expect(rejected.headers()["x-action-redirect"]).toContain("/admin/login");
+  const crossOrigin = await page.request.post(edit, {
+    headers: {
+      "next-action": action.headers()["next-action"],
+      "content-type": action.headers()["content-type"],
+      origin: "https://foreign.example",
+    },
+    data: action.postDataBuffer()!,
+    maxRedirects: 0,
+  });
+  expect(crossOrigin.status()).toBe(403);
+  expect(
+    await (await page.request.get(preview! + "?locale=am")).text(),
+  ).toContain(armenian);
+  await page.getByLabel("Automatically save this draft").check();
+  await fields("Summary")
+    .getByLabel("English")
+    .fill("Draft saved from the editor.");
+  await expect(
+    page.getByText(/Draft saved automatically|Saved\./).last(),
+  ).toBeVisible();
+  await expect
+    .poll(async () =>
+      (await (await page.request.get(preview!)).text()).includes(
+        "Draft saved from the editor.",
+      ),
+    )
+    .toBe(true);
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Unpublish", exact: true }),
   ).toBeVisible();
-  expect((await page.request.get(publicRoute)).status()).toBe(200);
+  expect((await request.get(publicRoute)).status()).toBe(200);
+  expect(await (await request.get(armenianRoute)).text()).toContain(armenian);
+  expect(
+    await (
+      await request.get(
+        "/en/projects?kind=independent&format=ai&q=" +
+          slug.replaceAll("-", "+"),
+      )
+    ).text(),
+  ).toContain(name);
+  for (const id of assets)
+    expect((await request.get("/api/media/" + id + "?w=384")).status()).toBe(
+      200,
+    );
+  expect(await (await request.get("/sitemap.xml")).text()).toContain(
+    armenianRoute,
+  );
+  await fields("Summary")
+    .getByLabel("English")
+    .fill("Updated after publication.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect
+    .poll(async () =>
+      (await (await request.get(publicRoute)).text()).includes(
+        "Updated after publication.",
+      ),
+    )
+    .toBe(true);
   await page.getByRole("button", { name: "Unpublish", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Publish", exact: true }),
   ).toBeVisible();
-  expect((await page.request.get(publicRoute)).status()).toBe(404);
-  await page.getByRole("button", { name: "Archive", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Restore as draft" }),
-  ).toBeVisible();
-  await page.goto("/admin/media");
-  await page
-    .getByLabel("Choose or drop a file")
-    .setInputFiles("assets/Projects Preview/hi-find.png");
-  await page
-    .getByLabel("Asset name")
-    .fill(`Browser upload ${info.project.name}`);
-  await page
-    .getByLabel("Alternative text in English")
-    .fill("Catalog screen capture");
-  await page.getByRole("button", { name: "Upload file" }).click();
-  await expect(page.getByText("File saved.")).toBeVisible();
-  const asset = await page
-    .locator(".media-card")
-    .filter({ hasText: `Browser upload ${info.project.name}` })
-    .locator("code")
-    .textContent();
-  expect((await page.request.get(`${asset}?w=384`)).status()).toBe(404);
-  expect((await page.request.get(`${asset}?preview=1&w=384`)).status()).toBe(
-    200,
+  expect((await request.get(publicRoute)).status()).toBe(404);
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain(
+    armenianRoute,
   );
+  await page.getByRole("button", { name: "Archive", exact: true }).click();
+  await page.getByRole("button", { name: "Restore as draft" }).click();
+  await expect(
+    page.getByRole("button", { name: "Publish", exact: true }),
+  ).toBeVisible();
+  await page.goto("/admin/projects?q=" + encodeURIComponent(name));
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(1);
+  await page.getByRole("checkbox", { name: "Select " + name }).check();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Apply to 1" }).click();
+  await expect(page.getByRole("status")).toContainText("1 project updated.");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto(edit);

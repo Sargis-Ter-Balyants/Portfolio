@@ -20,6 +20,7 @@ import {
   idType,
   profileType,
   projectType,
+  publicationGaps,
   settingsType,
   skillGroupType,
   skillType,
@@ -28,6 +29,17 @@ import {
 } from "./content";
 
 export class CmsError extends Error {}
+export class PublicationError extends CmsError {
+  constructor(project: Pick<ProjectInput, "title" | "summary">) {
+    super(
+      "Before publishing, add " +
+        publicationGaps(project)
+          .map(({ label }) => label)
+          .join(", ") +
+        ".",
+    );
+  }
+}
 export const editors = {
   projects: projectType,
   categories: categoryType,
@@ -118,7 +130,8 @@ export async function storeEditor(
   key: EditorKey,
   id: string,
   data: unknown,
-  revision?: string,
+  revision?: number,
+  autosave = false,
 ) {
   return transaction(actor, id ? "update" : "create", key, async (session) => {
     const form = { runValidators: true, session };
@@ -129,19 +142,36 @@ export async function storeEditor(
         ? await Project.findOne(target).session(session).lean()
         : null;
       if (target && !current) throw new CmsError("Project not found.");
-      if (current && revision && current.updatedAt.toISOString() !== revision)
+      if (current && (current.revision ?? 0) !== revision)
         throw new CmsError(
           "This project changed after the editor loaded. Refresh before saving.",
         );
       if (current?.publishedAt && current.slug !== project.slug)
         throw new CmsError("The slug is fixed after first publication.");
+      if (current?.status === "archived" && project.status === "published")
+        throw new CmsError("Restore the project as a draft before publishing.");
+      if (
+        autosave &&
+        (current?.status !== "draft" || project.status !== "draft")
+      )
+        throw new CmsError("Autosave is available for existing drafts.");
+      if (
+        project.status === "published" &&
+        !(current?.legacyId && current.status === "published") &&
+        publicationGaps(project).length
+      )
+        throw new PublicationError(project);
       await projectReferences(project, session);
       const publishedAt =
         current?.publishedAt ??
         (project.status === "published" ? new Date() : undefined);
       const record = { ...project, publishedAt };
       if (target && current) {
-        await Project.updateOne(target, { $set: record }, form);
+        await Project.updateOne(
+          target,
+          { $set: record, $inc: { revision: 1 } },
+          form,
+        );
         return { target: id, value: id };
       }
       const [created] = await Project.create([record], { session });
@@ -302,7 +332,7 @@ export async function operate(
         case "feature":
           await Project.updateOne(
             filter,
-            { $set: { featured: !current.featured } },
+            { $set: { featured: !current.featured }, $inc: { revision: 1 } },
             { session },
           );
           break;
@@ -328,7 +358,7 @@ export async function operate(
                       {
                         updateOne: {
                           filter: { _id: row._id },
-                          update: { $set: { order } },
+                          update: { $set: { order }, $inc: { revision: 1 } },
                         },
                       },
                     ],
@@ -339,6 +369,12 @@ export async function operate(
           break;
         }
         case "publish":
+          if (current.status !== "draft")
+            throw new CmsError(
+              "Restore the project as a draft before publishing.",
+            );
+          if (publicationGaps(current).length)
+            throw new PublicationError(current);
           await projectReferences(current, session);
           await Project.updateOne(
             filter,
@@ -347,22 +383,30 @@ export async function operate(
                 status: "published",
                 publishedAt: current.publishedAt ?? new Date(),
               },
+              $inc: { revision: 1 },
             },
             { session },
           );
           break;
         case "unpublish":
         case "restore":
+          if (
+            current.status !==
+            (operation === "restore" ? "archived" : "published")
+          )
+            throw new CmsError(
+              "The publication state changed. Refresh the project.",
+            );
           await Project.updateOne(
             filter,
-            { $set: { status: "draft" } },
+            { $set: { status: "draft" }, $inc: { revision: 1 } },
             { session },
           );
           break;
         case "archive":
           await Project.updateOne(
             filter,
-            { $set: { status: "archived" } },
+            { $set: { status: "archived" }, $inc: { revision: 1 } },
             { session },
           );
           break;
@@ -400,6 +444,39 @@ export async function operate(
         );
     }
     return { target: id, value: id };
+  });
+}
+
+export async function bulkProjects(
+  actor: string,
+  input: unknown,
+  action: unknown,
+) {
+  const selected = z.array(idType).min(1).max(20).safeParse(input);
+  if (
+    !selected.success ||
+    new Set(selected.data).size !== selected.data.length ||
+    (action !== "archive" && action !== "unpublish")
+  )
+    throw new CmsError("Select up to 20 projects and a supported action.");
+  const ids = selected.data;
+  return transaction(actor, "bulk-" + action, "projects", async (session) => {
+    const result = await Project.updateMany(
+      {
+        _id: { $in: ids },
+        status: action === "archive" ? { $ne: "archived" } : "published",
+      },
+      {
+        $set: { status: action === "archive" ? "archived" : "draft" },
+        $inc: { revision: 1 },
+      },
+      { session },
+    );
+    if (result.matchedCount !== ids.length)
+      throw new CmsError(
+        "A selected project changed or is ineligible. Refresh and select again.",
+      );
+    return { value: result.modifiedCount, target: ids.join(",") };
   });
 }
 

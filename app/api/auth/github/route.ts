@@ -6,7 +6,9 @@ import {
   cookieOptions,
   flowCookie,
   randomToken,
+  tokenHash,
 } from "@/lib/auth";
+import { OAuthState } from "@/lib/models";
 import {
   allowRequest,
   errorResponse,
@@ -38,13 +40,16 @@ export async function POST(request: Request) {
       createHash("sha256").update(verifier).digest("base64url"),
     );
     authorization.searchParams.set("code_challenge_method", "S256");
+    await OAuthState.create({
+      _id: tokenHash(state),
+      expiresAt: new Date(Date.now() + 600_000),
+    });
     const response = NextResponse.redirect(authorization, {
       status: 303,
       headers: privateHeaders,
     });
     response.cookies.set(flowCookie(), `${state}.${verifier}`, {
       ...cookieOptions(),
-      path: "/api/auth/github/callback",
       maxAge: 600,
     });
     return response;

@@ -3,10 +3,12 @@ import { isIP } from "node:net";
 import { NextResponse } from "next/server";
 import { connect } from "./db";
 import { RateLimit } from "./models";
+import { siteOrigin } from "./environment";
 
 export const privateHeaders = {
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex, nofollow",
+  "Referrer-Policy": "no-referrer",
 };
 
 export function duplicateKey(error: unknown) {
@@ -22,7 +24,10 @@ export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) return false;
   try {
-    return origin === new URL(process.env.SITE_URL || request.url).origin;
+    return (
+      origin ===
+      (process.env.SITE_URL ? siteOrigin() : new URL(request.url).origin)
+    );
   } catch {
     return false;
   }

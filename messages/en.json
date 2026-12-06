@@ -33,6 +33,12 @@
     "sort": "Sort by",
     "apply": "Apply filters",
     "clear": "Clear filters",
+    "moreFilters": "More filters",
+    "workType": "Type of work",
+    "format": "Format",
+    "collection": "Collection",
+    "current": "Current work",
+    "legacy": "Archive",
     "all": "All",
     "recent": "Recently published",
     "name": "Name",
@@ -75,6 +81,14 @@
     "implementation": "Implementation",
     "features": "Key features",
     "outcomes": "Outcomes and lessons"
+  },
+  "format": {
+    "web": "Web app",
+    "mobile": "Mobile app",
+    "saas": "SaaS",
+    "ai": "AI project",
+    "game": "Game",
+    "developer-tool": "Developer tool"
   },
   "experience": {
     "intro": "Engineering across SaaS, analytics, enterprise applications, and e-commerce.",

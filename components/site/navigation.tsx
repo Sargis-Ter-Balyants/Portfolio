@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowDownToLine, Menu, X } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/lib/content";
 
@@ -30,12 +31,6 @@ export function Navigation({ locale, name, items, labels }: Props) {
     desktop.addEventListener("change", dismiss);
     return () => desktop.removeEventListener("change", dismiss);
   }, []);
-  function switchTheme() {
-    const root = document.documentElement;
-    const theme = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = theme;
-    document.cookie = `portfolio-theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
-  }
   const links = (mobile = false) =>
     items.map(({ href, label }) => {
       const active =
@@ -90,15 +85,7 @@ export function Navigation({ locale, name, items, labels }: Props) {
           >
             {other === "am" ? "ՀԱՅ" : "EN"}
           </Link>
-          <button
-            className="icon-button theme-button"
-            type="button"
-            aria-label={labels.theme}
-            onClick={switchTheme}
-          >
-            <Sun className="sun" size={19} aria-hidden />
-            <Moon className="moon" size={19} aria-hidden />
-          </button>
+          <ThemeToggle label={labels.theme} />
           <a className="button small nav-cv" href="/cv" download="Resume.pdf">
             <ArrowDownToLine size={16} aria-hidden />
             {labels.cv}

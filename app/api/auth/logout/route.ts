@@ -15,8 +15,8 @@ import { origin } from "@/lib/seo";
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return errorResponse(403, "forbidden");
   const token = (await cookies()).get(sessionCookie())?.value;
-  const owner = await adminIdentity();
   try {
+    const owner = token ? await adminIdentity(true) : null;
     if (token && owner)
       await transaction(owner, "logout", "session", async (session) => {
         await AdminSession.deleteOne({ _id: tokenHash(token) }, { session });

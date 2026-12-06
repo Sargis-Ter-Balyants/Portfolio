@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { AdminHeading } from "@/components/admin/heading";
 import { Markdown } from "@/components/site/markdown";
 import { requireAdmin } from "@/lib/auth";
@@ -23,10 +24,10 @@ export default async function Preview({
   const project = await Project.findById(id).lean();
   if (!project) notFound();
   const locale = query.locale === "am" ? "am" : "en";
-  const media = await projectMedia(
-    [...new Set([project.cover, ...project.gallery])],
-    locale,
-  );
+  const [media, labels] = await Promise.all([
+    projectMedia([...new Set([project.cover, ...project.gallery])], locale),
+    getTranslations({ locale, namespace: "case" }),
+  ]);
   return (
     <>
       <AdminHeading
@@ -60,7 +61,7 @@ export default async function Preview({
           (key) =>
             local(project.caseStudy[key], locale) && (
               <section className="detail-section" key={key}>
-                <h3>{key}</h3>
+                <h3>{labels(key)}</h3>
                 <Markdown
                   source={local(project.caseStudy[key], locale)}
                   preview

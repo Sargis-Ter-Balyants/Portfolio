@@ -4,10 +4,23 @@ import { connect } from "../lib/db";
 import { deleteMedia } from "../lib/media";
 import { Media, MediaCleanup } from "../lib/models";
 import { reportError } from "../lib/log";
+import { assertWriteTarget } from "./database-target";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 try {
-  await connect();
+  const args = process.argv.slice(2);
+  const apply = args.includes("--apply");
+  if (args.some((arg) => !["--apply", "--allow-remote-write"].includes(arg)))
+    throw new Error("Unknown argument");
+  if (apply)
+    assertWriteTarget(
+      process.env.MONGODB_URI,
+      process.env.MIGRATION_TARGET,
+      args.includes("--allow-remote-write"),
+    );
+  const db = await connect();
+  if (apply && db.connection.name !== process.env.MIGRATION_TARGET)
+    throw new Error("Wrong database name");
   const cutoff = new Date(Date.now() - 86_400_000);
   const [retired, pending] = await Promise.all([
     Media.find({ retired: true, updatedAt: { $lt: cutoff } })
@@ -18,7 +31,7 @@ try {
       .lean(),
   ]);
   let removed = 0;
-  if (process.argv.includes("--apply")) {
+  if (apply) {
     for (const asset of retired) {
       await deleteMedia(asset.key);
       await Media.deleteOne({ _id: asset._id, retired: true, key: asset.key });

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireAdmin } from "@/lib/auth";
 import { Sidebar } from "@/components/admin/sidebar";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default async function Workspace({ children }: { children: ReactNode }) {
   await requireAdmin();
@@ -16,6 +17,7 @@ export default async function Workspace({ children }: { children: ReactNode }) {
           <Link href="/en" className="text-link">
             View portfolio
           </Link>
+          <ThemeToggle label="Switch color theme" />
           <form action="/api/auth/logout" method="post">
             <button type="submit" className="button small">
               Sign out

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { indexableSite, siteOrigin } from "./environment";
 import {
   language,
   local,
@@ -6,19 +7,7 @@ import {
   type ProfileInput,
   type SettingsInput,
 } from "./content";
-export function origin() {
-  try {
-    const url = new URL(process.env.SITE_URL || "");
-    if (
-      ["http:", "https:"].includes(url.protocol) &&
-      !url.username &&
-      !url.password
-    )
-      return url.origin;
-  } catch {
-    return undefined;
-  }
-}
+export const origin = siteOrigin;
 export function metadata(
   locale: Locale,
   path: string,
@@ -44,7 +33,8 @@ export function metadata(
             },
           },
         }
-      : { robots: { index: false, follow: true } }),
+      : {}),
+    ...(!indexableSite() ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title,
       description,

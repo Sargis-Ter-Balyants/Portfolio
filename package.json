@@ -26,6 +26,9 @@
     "audit": "npm audit --audit-level=high",
     "scan:secrets": "gitleaks git --log-opts=-1 --redact",
     "migrate": "tsx scripts/migrate.ts",
+    "reconcile": "tsx scripts/reconcile.ts",
+    "db:indexes": "tsx scripts/init-db.ts",
+    "check:env": "tsx scripts/check-env.ts",
     "media:prune": "tsx scripts/prune-media.ts"
   },
   "dependencies": {

@@ -18,6 +18,14 @@ export const kinds = [
   "independent",
   "experiment",
 ] as const;
+export const formats = [
+  "web",
+  "mobile",
+  "saas",
+  "ai",
+  "game",
+  "developer-tool",
+] as const;
 export const caseKeys = [
   "problem",
   "role",
@@ -135,6 +143,7 @@ export const projectType = z
     duration: short,
     phase: z.enum(phases),
     kind: z.enum(kinds),
+    formats: z.array(z.enum(formats)).max(formats.length).default([]),
     status: z.enum(states),
     featured: z.boolean(),
     order,
@@ -155,6 +164,19 @@ export const projectType = z
       });
   });
 export type ProjectInput = z.infer<typeof projectType>;
+
+export function publicationGaps(
+  project: Pick<ProjectInput, "title" | "summary">,
+) {
+  return (["title", "summary"] as const).flatMap((field) =>
+    locales
+      .filter((locale) => !project[field][locale].trim())
+      .map((locale) => ({
+        path: field + "." + locale,
+        label: (locale === "en" ? "English" : "Armenian") + " " + field,
+      })),
+  );
+}
 
 export const categoryType = z
   .strictObject({ slug: slugType, name: localized(), order })
@@ -261,6 +283,9 @@ export const filtersType = z.object({
   category: slugType.catch(""),
   tech: slugType.catch(""),
   phase: z.enum(phases).or(z.literal("")).catch(""),
+  kind: z.enum(kinds).or(z.literal("")).catch(""),
+  format: z.enum(formats).or(z.literal("")).catch(""),
+  source: z.enum(["legacy", "current", ""]).catch(""),
   sort: z.enum(["recent", "name", "featured"]).catch("recent"),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
 });
@@ -283,6 +308,7 @@ export const emptyProject = (): ProjectInput => ({
   end: "",
   duration: "",
   phase: "unspecified",
+  formats: [],
   kind: "unspecified",
   status: "draft",
   featured: false,

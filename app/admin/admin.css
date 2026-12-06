@@ -41,7 +41,40 @@
 .admin-main {
   padding: clamp(1rem, 3vw, 2.25rem);
   max-width: 1280px;
+  min-width: 0;
   margin-inline: auto;
+}
+.admin-body {
+  min-width: 0;
+}
+.admin-mobile-menu {
+  display: none;
+}
+.editor-progress {
+  padding: 1rem;
+}
+.editor-progress h2 {
+  font-size: 1.25rem;
+  margin-bottom: 0.35rem;
+}
+.editor-progress label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  min-height: 44px;
+}
+.bulk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.bulk-toolbar label {
+  display: grid;
+  gap: 0.24rem;
 }
 .admin-heading {
   margin-bottom: 1.35rem;
@@ -312,7 +345,7 @@
 }
 @media (max-width: 850px) {
   .admin-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .admin-side {
     border-right: 0;
@@ -322,9 +355,19 @@
   .admin-side .wordmark {
     margin-bottom: 0.5rem;
   }
-  .admin-nav {
-    display: flex;
-    flex-wrap: wrap;
+  .admin-nav-desktop {
+    display: none;
+  }
+  .admin-mobile-menu {
+    display: block;
+  }
+  .admin-mobile-menu summary {
+    cursor: pointer;
+    padding: 0.55rem 0;
+    min-height: 44px;
+  }
+  .admin-mobile-menu .admin-nav {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
   }
 }
 @media (max-width: 550px) {

@@ -10,12 +10,12 @@ export const defaultProfile: ProfileInput = {
   name: pair("Sargis Ter-Balyants", "Սարգիս Տեր-Բալյանց"),
   title: pair("Senior Full-Stack Engineer", "Ավագ ֆուլսթեք ինժեներ"),
   headline: pair(
-    "Building software that solves real problems.",
-    "Ստեղծում եմ ծրագրեր, որոնք լուծում են իրական խնդիրներ։",
+    "Full-stack engineering for complex products.",
+    "Ֆուլսթեք ինժեներիա բարդ պրոդուկտների համար։",
   ),
   intro: pair(
-    "I build SaaS products, internal analytics platforms, and web applications. I work across the interface, API, and database, and take features from planning through release.",
-    "Մշակում եմ SaaS արտադրանքներ, ներքին վերլուծական հարթակներ և վեբ հավելվածներ։ Աշխատում եմ միջերեսի, API-ի և տվյալների բազայի վրա՝ պլանավորումից մինչև թողարկում։",
+    "I build SaaS products and analytics platforms. I design interfaces, APIs, and data models, and take features from planning through release.",
+    "Մշակում եմ SaaS պրոդուկտներ և վերլուծական հարթակներ։ Նախագծում եմ միջերեսներ, API-ներ և տվյալների մոդելներ՝ գործառույթները հասցնելով պլանավորումից մինչև թողարկում։",
   ),
   biography: pair(
     "I’m a software engineer based in Yerevan. My work spans internal analytics, enterprise tools, and customer-facing products. Outside of work, I build small games and browser experiments to explore how things work.",
@@ -193,7 +193,12 @@ export const skillsSeed = [
   },
   {
     name: pair("AI integrations", "ԱԲ ինտեգրումներ"),
-    skills: ["LLM integration", "AI agents", "Prompt engineering"],
+    skills: [
+      "LLM integration",
+      "AI agents",
+      "Agentic workflows",
+      "Prompt engineering",
+    ],
   },
   {
     name: pair("Testing and quality", "Թեստավորում և որակ"),

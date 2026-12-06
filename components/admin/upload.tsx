@@ -58,9 +58,11 @@ export function Upload({
         fail(
           xhr.status === 413
             ? "The file is too large."
-            : detail.includes(" ")
-              ? detail
-              : "Upload failed. Check the file type, size, and alternative text.",
+            : xhr.status === 503
+              ? "Media storage is temporarily unavailable. Try again."
+              : detail.includes(" ")
+                ? detail
+                : "Upload failed. Check the file type, size, and alternative text.",
         );
       }
     };

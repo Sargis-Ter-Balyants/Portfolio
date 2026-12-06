@@ -12,6 +12,7 @@ import {
   phases,
   states,
   kinds,
+  formats,
   linkKinds,
 } from "./content";
 
@@ -33,6 +34,7 @@ type Stamped<T> = T & { createdAt: Date; updatedAt: Date };
 type ProjectRecord = Stamped<ProjectInput> & {
   publishedAt?: Date;
   legacyId?: string;
+  revision?: number;
 };
 type Inquiry = Stamped<{
   name: string;
@@ -99,12 +101,14 @@ const project = new Schema<ProjectRecord>(
     duration: string,
     phase: { type: String, enum: phases, default: "unspecified" },
     kind: { type: String, enum: kinds, default: "unspecified" },
+    formats: [{ type: String, enum: formats }],
     status: { type: String, enum: states, required: true, default: "draft" },
     featured: { type: Boolean, default: false },
     order,
     seo,
     publishedAt: Date,
     legacyId: String,
+    revision: { type: Number, default: 0 },
   },
   { ...options, collection: "portfolio_projects" },
 );
@@ -320,6 +324,12 @@ const sessions = new Schema<{
 });
 sessions.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 export const AdminSession = model("PortfolioAdminSession", sessions);
+const oauthStates = new Schema<{ _id: string; expiresAt: Date }>({
+  _id: String,
+  expiresAt: { type: Date, required: true },
+});
+oauthStates.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+export const OAuthState = model("PortfolioOAuthState", oauthStates);
 
 export async function initIndexes() {
   await Promise.all(
@@ -338,6 +348,10 @@ export async function initIndexes() {
       Audit,
       RateLimit,
       AdminSession,
-    ].map((collection) => collection.init()),
+      OAuthState,
+    ].map(async (collection) => {
+      await collection.createCollection();
+      await collection.createIndexes();
+    }),
   );
 }

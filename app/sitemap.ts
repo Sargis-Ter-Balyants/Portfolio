@@ -2,10 +2,11 @@ import type { MetadataRoute } from "next";
 import { connect } from "@/lib/db";
 import { Project } from "@/lib/models";
 import { origin } from "@/lib/seo";
+import { indexableSite } from "@/lib/environment";
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = origin();
-  if (!base) return [];
+  if (!base || !indexableSite()) return [];
   const pages = [
     "",
     "/projects",

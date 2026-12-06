@@ -160,6 +160,8 @@ export async function ProjectGrid({
 }) {
   const phase = await getTranslations({ locale, namespace: "phase" });
   const kind = await getTranslations({ locale, namespace: "kind" });
+  const format = await getTranslations({ locale, namespace: "format" });
+  const project = await getTranslations({ locale, namespace: "project" });
   const Heading = catalog ? "h2" : "h3";
   return (
     <div className="project-grid">
@@ -187,6 +189,8 @@ export async function ProjectGrid({
                   item.category,
                   item.kind !== "unspecified" && kind(item.kind),
                   item.phase !== "unspecified" && phase(item.phase),
+                  ...item.formats.map((value) => format(value)),
+                  item.legacy && project("legacy"),
                 ]
                   .filter(Boolean)
                   .join(" · ")}
