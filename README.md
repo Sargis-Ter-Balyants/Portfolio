@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Sargis Ter-Balyants · Portfolio
 
-## Getting Started
+A bilingual Next.js portfolio and single-owner content workspace. Public pages use `/en` and `/am`. The workspace is at `/admin`.
 
-First, run the development server:
+## Local development
 
-```bash
+Prerequisites are Node.js 24, npm, and a MongoDB replica set. A single-node replica set is sufficient for development. The app can render the public profile and CV without database configuration. Import content to populate the project catalog and enable administration.
+
+```powershell
+npm ci
+Copy-Item .env.example .env.local
+npm run migrate -- --dry-run
+$env:MIGRATION_TARGET = "portfolio_dev"
+npm run migrate -- --apply
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in `MONGODB_URI` and keep `SITE_URL=http://localhost:3000` for these commands. To run admin sign-in, configure a dedicated GitHub OAuth app and the owner's numeric GitHub ID. See [deployment](docs/DEPLOYMENT.md) for the callback and replica-set setup. Start the migration against a disposable database first.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```powershell
+npm run lint
+npm run typecheck
+npm run format:check
+npm test
+npm run test:integration
+npm run build
+npx playwright install chromium
+npm run test:e2e
+npm run audit
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Integration and browser tests start isolated MongoDB replica sets and can download a pinned MongoDB binary on first use. Browser tests use local session fixtures and require a build.
 
-## Learn More
+## Operations
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Security and rotation](docs/SECURITY.md)
+- [Migration and rollback](docs/MIGRATION.md)
+- [Deployment and troubleshooting](docs/DEPLOYMENT.md)
+- [Admin guide](docs/ADMIN_GUIDE.md)
+- [Baseline audit](docs/BASELINE.md)
+- [Verification and performance results](docs/VERIFICATION.md)

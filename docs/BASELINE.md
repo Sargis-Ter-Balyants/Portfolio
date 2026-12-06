@@ -1,0 +1,7 @@
+# Baseline
+
+The checkout started at commit 20caaad on main with an existing Resume.pdf modification. The legacy application used Next.js 14.1.3, React 18, SCSS and a client-heavy App Router layout. Two public routes imported a 17,484,820-byte project dataset. A production build completed against inert local configuration. Next.js reported 12.9 MB of first-load JavaScript for both the homepage and projects catalog, 129 kB for contact, and 84.5 kB shared across routes. Existing development artifacts contained uncompressed project route chunks of approximately 41.9 and 45.6 MB.
+
+The project catalog rendered every record. The homepage looped across the same set with fixed indexes. The export contains 21 records, one string-valued active flag of true and 20 missing flags. Old dashboard writes defaulted active to true. Neither public route used the flag. The CV supplied in the working tree is the source for the professional timeline and expertise.
+
+The audit identified committed credential material, browser-side authentication, open registration and project writes, unchecked database reads, SHA-256 password hashes, unsafe email templating, translations with mismatched keys, and missing CI and coverage. Production services were excluded from baseline execution. The implementation proceeds through security, dependencies, content infrastructure, public pages, admin, migration, verification and handoff.
