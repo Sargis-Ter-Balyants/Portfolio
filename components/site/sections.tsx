@@ -116,7 +116,7 @@ export async function Hero({
             <Image
               src={portrait}
               alt={name}
-              sizes="(max-width: 760px) 88vw, 380px"
+              sizes="(min-width: 1920px) 520px, (max-width: 760px) 88vw, 380px"
               loading="eager"
               fetchPriority="high"
             />
