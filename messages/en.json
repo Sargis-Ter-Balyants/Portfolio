@@ -1,36 +1,127 @@
 {
-    "header": {
-        "hello_world": "Hello world",
-        "home": "Home",
-        "my_projects": "My Projects",
-        "download_cv": "Download CV",
-        "contact_me": "Contact Me"
-    },
-    "main": {
-        "bio": "Hello, My name is I am a Full Stack Software Developer, Problem Solver. Also I am developing web/desktop games just for fun and experience, but the most important one...a person with humor"
-    },
-    "projectPreview": {
-        "creation_time": "Creation Time",
-        "technologies_used": "Technologies Used",
-        "category": "Category",
-        "preview": "Preview",
-        "view_all_projects": "View All Projects"
-    },
-    "skills": {
-        "hover_on_the_box_to_see": "Hover on the box to see",
-        "programming_skills": "Programming Skills",
-        "and_more": "and more...",
-        "social_skills": "Social Skills",
-        "hobbies": "Hobbies"
-    },
-    "contactMe": {
-        "name": "Name",
-        "email": "Email",
-        "subject": "Subject",
-        "message": "Message",
-        "send_mail": "Send Mail"
-    },
-    "footer": {
-        "all_rights_reserved": "All rights reserved ©2024"
-    }
+  "nav": {
+    "home": "Home",
+    "projects": "Projects",
+    "experience": "Experience",
+    "about": "About",
+    "contact": "Contact",
+    "cv": "Download CV",
+    "theme": "Switch color theme",
+    "language": "Language",
+    "menu": "Navigation menu",
+    "close": "Close menu",
+    "skip": "Skip to content"
+  },
+  "home": {
+    "selected": "Selected work",
+    "all": "Explore all projects",
+    "experience": "Professional experience",
+    "viewExperience": "View full experience",
+    "skills": "Technical expertise",
+    "about": "About me",
+    "contact": "Let’s work together",
+    "viewProjects": "View projects"
+  },
+  "project": {
+    "title": "Projects",
+    "intro": "Personal projects, browser experiments, and engineering work.",
+    "detailDescription": "View {title} in Sargis Ter-Balyants’s portfolio.",
+    "search": "Search",
+    "category": "Category",
+    "tech": "Technology",
+    "status": "Project status",
+    "sort": "Sort by",
+    "apply": "Apply filters",
+    "clear": "Clear filters",
+    "moreFilters": "More filters",
+    "workType": "Type of work",
+    "format": "Format",
+    "collection": "Collection",
+    "current": "Current work",
+    "legacy": "Archive",
+    "all": "All",
+    "recent": "Recently published",
+    "name": "Name",
+    "featured": "Featured first",
+    "empty": "No projects match these filters.",
+    "none": "No projects are published yet.",
+    "gallery": "Screenshots",
+    "development": "Development",
+    "links": "Project links",
+    "related": "Related projects",
+    "back": "Back to projects",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {current} of {total}",
+    "live": "Live site",
+    "repository": "Repository",
+    "demo": "Demo",
+    "google-play": "Google Play",
+    "app-store": "App Store",
+    "website": "Website"
+  },
+  "phase": {
+    "unspecified": "Unspecified",
+    "in-development": "In development",
+    "live": "Live",
+    "completed": "Completed",
+    "retired": "Retired"
+  },
+  "kind": {
+    "unspecified": "Unspecified",
+    "professional": "Professional",
+    "independent": "Independent",
+    "experiment": "Experiment"
+  },
+  "case": {
+    "problem": "Problem",
+    "role": "Role and contribution",
+    "challenges": "Technical challenges",
+    "architecture": "Architecture",
+    "implementation": "Implementation",
+    "features": "Key features",
+    "outcomes": "Outcomes and lessons"
+  },
+  "format": {
+    "web": "Web app",
+    "mobile": "Mobile app",
+    "saas": "SaaS",
+    "ai": "AI project",
+    "game": "Game",
+    "developer-tool": "Developer tool"
+  },
+  "experience": {
+    "intro": "Engineering across SaaS, analytics, enterprise applications, and e-commerce.",
+    "present": "Present",
+    "responsibilities": "Responsibilities",
+    "achievements": "Achievements",
+    "empty": "No experience entries are published yet."
+  },
+  "contact": {
+    "intro": "Send a message about an engineering role, consulting, or a potential collaboration.",
+    "name": "Name",
+    "email": "Email",
+    "subject": "Subject",
+    "message": "Message",
+    "send": "Send message",
+    "sending": "Sending…",
+    "sent": "Your message has been received.",
+    "invalid": "Check the highlighted fields and try again.",
+    "retry": "The message could not be sent. Please try again.",
+    "limited": "Too many messages. Please try again later.",
+    "disabled": "The contact form is currently unavailable.",
+    "field": "Enter valid information.",
+    "privacy": "Your information is used to respond to your inquiry."
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong.",
+    "retry": "Try again",
+    "missing": "Page not found",
+    "missingBody": "The page may have moved or be unavailable.",
+    "copyright": "© {year} {name}",
+    "privacy": "Privacy",
+    "privacyText": "The contact form stores your name, email, subject, and message so the site owner can respond. Messages are deleted on the configured retention schedule.",
+    "unavailable": "Project content is temporarily unavailable."
+  }
 }

@@ -1,0 +1,10 @@
+.next
+.npm
+node_modules
+My-Portfolio.projects.js
+package-lock.json
+next-env.d.ts
+test-results
+playwright-report
+.portfolio-media
+.env*
