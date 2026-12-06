@@ -452,6 +452,7 @@ dialog::backdrop {
   border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
+.project-art picture,
 .project-art img {
   display: block;
   width: 100%;
@@ -461,13 +462,14 @@ dialog::backdrop {
 .project-copy {
   padding: 1.05rem;
 }
-.project-copy h3 {
+.project-card-title {
+  font-size: clamp(1.125rem, 2vw, 1.45rem);
   display: flex;
   justify-content: space-between;
   align-items: start;
   gap: 0.6rem;
 }
-.project-copy h3 svg {
+.project-card-title svg {
   flex: none;
   color: var(--primary);
 }

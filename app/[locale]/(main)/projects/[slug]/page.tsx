@@ -1,9 +1,10 @@
-import Image from "next/image";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Markdown } from "@/components/site/markdown";
+import { ManagedImage } from "@/components/site/managed-image";
+import { cardSizes, detailSizes } from "@/lib/media-sizes";
 import { monthLabel, ProjectGrid, Tags } from "@/components/site/sections";
 import { Link } from "@/i18n/navigation";
 import { caseKeys, local } from "@/lib/content";
@@ -120,14 +121,11 @@ export default async function Detail({ params }: Props) {
         )}
       </header>
       {card.cover && (
-        <Image
+        <ManagedImage
           className="detail-cover"
-          src={`/api/media/${card.cover.id}`}
-          alt={card.cover.alt}
-          width={card.cover.width ?? 1200}
-          height={card.cover.height ?? 720}
-          unoptimized
-          preload
+          {...card.cover}
+          sizes={detailSizes}
+          priority
         />
       )}
       {project.links.length > 0 && (
@@ -162,14 +160,11 @@ export default async function Detail({ params }: Props) {
           <h2>{text("gallery")}</h2>
           <div className="project-grid">
             {gallery.map((image) => (
-              <Image
+              <ManagedImage
                 key={image.id}
                 className="detail-cover"
-                src={`/api/media/${image.id}`}
-                alt={image.alt}
-                width={image.width ?? 1000}
-                height={image.height ?? 650}
-                unoptimized
+                {...image}
+                sizes={cardSizes}
               />
             ))}
           </div>

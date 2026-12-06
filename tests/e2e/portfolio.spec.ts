@@ -63,6 +63,9 @@ test("filters the real catalog and renders project details", async ({
     .fill("Pathfinding Visualization");
   await page.getByRole("button", { name: "Apply filters" }).click();
   await expect(page).toHaveURL(/q=Pathfinding\+Visualization/);
+  await expect(
+    page.getByRole("heading", { name: "Pathfinding Visualization", level: 2 }),
+  ).toBeVisible();
   await page.getByRole("link", { name: /Pathfinding Visualization/ }).click();
   await expect(
     page.getByRole("heading", { name: "Pathfinding Visualization" }),
@@ -197,6 +200,15 @@ test("edits, previews, publishes and archives a project, uploads media, and logs
     .fill("Catalog screen capture");
   await page.getByRole("button", { name: "Upload file" }).click();
   await expect(page.getByText("File saved.")).toBeVisible();
+  const asset = await page
+    .locator(".media-card")
+    .filter({ hasText: `Browser upload ${info.project.name}` })
+    .locator("code")
+    .textContent();
+  expect((await page.request.get(`${asset}?w=384`)).status()).toBe(404);
+  expect((await page.request.get(`${asset}?preview=1&w=384`)).status()).toBe(
+    200,
+  );
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
   await page.goto(edit);

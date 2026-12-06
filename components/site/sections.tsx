@@ -23,6 +23,8 @@ import {
   type ProjectCard,
 } from "@/lib/public-data";
 import portrait from "@/assets/pfp.jpg";
+import { cardSizes, featuredSizes } from "@/lib/media-sizes";
+import { ManagedImage } from "./managed-image";
 
 const icons = {
   code: Code2,
@@ -107,14 +109,16 @@ export async function Hero({
               unoptimized
               width={660}
               height={660}
-              preload
+              loading="eager"
+              fetchPriority="high"
             />
           ) : (
             <Image
               src={portrait}
               alt={name}
               sizes="(max-width: 760px) 88vw, 380px"
-              preload
+              loading="eager"
+              fetchPriority="high"
             />
           )}
         </div>
@@ -148,15 +152,18 @@ export function SectionHeading({
 export async function ProjectGrid({
   projects,
   locale,
+  catalog = false,
 }: {
   projects: ProjectCard[];
   locale: Locale;
+  catalog?: boolean;
 }) {
   const phase = await getTranslations({ locale, namespace: "phase" });
   const kind = await getTranslations({ locale, namespace: "kind" });
+  const Heading = catalog ? "h2" : "h3";
   return (
     <div className="project-grid">
-      {projects.map((item) => (
+      {projects.map((item, index) => (
         <article className="project-card" key={item.slug}>
           <Link
             href={`/projects/${item.slug}`}
@@ -165,12 +172,10 @@ export async function ProjectGrid({
           >
             <div className="project-art">
               {item.cover ? (
-                <Image
-                  src={`/api/media/${item.cover.id}`}
-                  alt={item.cover.alt}
-                  width={item.cover.width ?? 960}
-                  height={item.cover.height ?? 560}
-                  unoptimized
+                <ManagedImage
+                  {...item.cover}
+                  sizes={catalog ? cardSizes : featuredSizes}
+                  priority={catalog && index === 0}
                 />
               ) : (
                 <Code2 size={44} aria-hidden />
@@ -186,10 +191,10 @@ export async function ProjectGrid({
                   .filter(Boolean)
                   .join(" · ")}
               </div>
-              <h3>
+              <Heading className="project-card-title">
                 {item.title}
                 <ArrowUpRight size={19} aria-hidden />
-              </h3>
+              </Heading>
               {item.summary && <p>{item.summary}</p>}
               <Tags values={item.technologies} />
             </div>

@@ -119,7 +119,7 @@ export default async function Projects({
         </Link>
       )}
       {result.projects.length ? (
-        <ProjectGrid projects={result.projects} locale={locale} />
+        <ProjectGrid projects={result.projects} locale={locale} catalog />
       ) : (
         <p className="empty-state">
           {Object.values(query).some(Boolean) ? text("empty") : text("none")}

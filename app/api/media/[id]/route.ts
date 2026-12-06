@@ -4,6 +4,8 @@ import { connect } from "@/lib/db";
 import { errorResponse, privateHeaders } from "@/lib/guard";
 import { reportError } from "@/lib/log";
 import { getMedia } from "@/lib/media";
+import { mediaWidths } from "@/lib/media-sizes";
+import sharp from "sharp";
 import { Media, Profile, Project, Settings } from "@/lib/models";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +19,9 @@ export async function GET(
     return errorResponse(404, "not_found");
   try {
     await connect();
-    const preview = new URL(request.url).searchParams.get("preview") === "1";
+    const query = new URL(request.url).searchParams;
+    const preview = query.get("preview") === "1";
+    const width = mediaWidths.find((value) => String(value) === query.get("w"));
     const admin = preview && (await adminIdentity());
     if (preview && !admin) return errorResponse(401, "unauthorized");
     const [asset, project, profile, settings] = await Promise.all([
@@ -38,7 +42,14 @@ export async function GET(
     ]);
     if (!asset || !(admin || project || profile || settings))
       return errorResponse(404, "not_found");
-    const bytes = await getMedia(asset.key);
+    const original = await getMedia(asset.key);
+    const bytes =
+      asset.mime === "image/webp" && width && asset.width && width < asset.width
+        ? await sharp(original)
+            .resize({ width, withoutEnlargement: true })
+            .webp({ quality: 80 })
+            .toBuffer()
+        : original;
     return new Response(Uint8Array.from(bytes), {
       headers: {
         ...(admin ? privateHeaders : { "Cache-Control": "no-store" }),
