@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import mongoose from "mongoose";
@@ -12,7 +12,7 @@ import { retireAsset, uploadAsset } from "../../lib/admin-media";
 import { operate, storeEditor } from "../../lib/admin-service";
 import { emptyProject, filtersType } from "../../lib/content";
 import { connect } from "../../lib/db";
-import { getMedia } from "../../lib/media";
+import { getMedia, prepareMedia } from "../../lib/media";
 import {
   Audit,
   Contact,
@@ -205,6 +205,35 @@ test("migrates every export record and verifies repeatability without overwritin
     conflicts: 0,
     issues: [],
   });
+  const brandedProjects = await Project.find({
+    "links.url": /^https:\/\/[a-z]+\.allmighties\.com\/$/,
+  })
+    .select("title links cover")
+    .lean();
+  const expectedPreviews = {
+    "Pathfinding Visualization": ["pathfinding", "pathfinding-playground.webp"],
+    "Sorting Visualization": ["sort", "visual-sort.webp"],
+    "Drawing App": ["canvas", "canvas-studio.webp"],
+    "Space Chill": ["space", "asterism-studio.webp"],
+    Lightnings: ["lightnings", "lightnings-energy-orb.webp"],
+    "Mari Kotvik's Adventure": ["kotvik", "mari-kotviks-adventures.webp"],
+    "Arcade Machine": ["arcade", "fathom-circuit.webp"],
+  };
+  expect(brandedProjects).toHaveLength(Object.keys(expectedPreviews).length);
+  for (const [title, [host, filename]] of Object.entries(expectedPreviews)) {
+    const project = brandedProjects.find(
+      (project) => project.title.en === title,
+    );
+    expect(project?.links[0]?.url).toBe(`https://${host}.allmighties.com/`);
+    const cover = await Media.findById(project?.cover).orFail().lean();
+    const source = await readFile(
+      new URL(`../../assets/Projects Preview/${filename}`, import.meta.url),
+    );
+    const expected = await prepareMedia(source, filename, "image/webp");
+    expect((await getMedia(cover.key)).equals(expected.bytes), title).toBe(
+      true,
+    );
+  }
   await Project.updateOne(
     { slug: "hi-find" },
     { $set: { "title.en": "Owner edited this" } },

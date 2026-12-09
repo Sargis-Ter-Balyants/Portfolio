@@ -53,6 +53,45 @@ const featured = [
   "Sorting Visualization",
   "Book App Demo",
 ];
+const currentProjects = new Map([
+  [
+    "https://pathfinding-visualization-react.netlify.app",
+    {
+      url: "https://pathfinding.allmighties.com/",
+      preview: "pathfinding-playground.webp",
+    },
+  ],
+  [
+    "https://mrrabotnik.github.io/Sort-Visualizer",
+    { url: "https://sort.allmighties.com/", preview: "visual-sort.webp" },
+  ],
+  [
+    "https://canvas-drawing-app.netlify.app",
+    { url: "https://canvas.allmighties.com/", preview: "canvas-studio.webp" },
+  ],
+  [
+    "https://space-chill.netlify.app",
+    { url: "https://space.allmighties.com/", preview: "asterism-studio.webp" },
+  ],
+  [
+    "https://lightnings-chill.netlify.app",
+    {
+      url: "https://lightnings.allmighties.com/",
+      preview: "lightnings-energy-orb.webp",
+    },
+  ],
+  [
+    "https://mari-kotviks.netlify.app",
+    {
+      url: "https://kotvik.allmighties.com/",
+      preview: "mari-kotviks-adventures.webp",
+    },
+  ],
+  [
+    "https://arcade-machine.netlify.app",
+    { url: "https://arcade.allmighties.com/", preview: "fathom-circuit.webp" },
+  ],
+]);
 const canonicalTech: Record<string, string> = {
   js: "JavaScript",
   "react-js": "React",
@@ -229,16 +268,18 @@ export async function migrate(
   const combined = [...rows, ...extras];
   for (const [index, row] of combined.entries()) {
     try {
-      const basic = normalize(row, index >= rows.length);
+      const fromDatabase = index >= rows.length;
+      const basic = normalize(row, fromDatabase);
       const label =
         basic.active === undefined
           ? "absent"
           : (String(basic.active) as "true" | "false");
       report.active[label]++;
-      const link = basic.input.links[0]?.url.replace(/\/$/, "");
+      const liveLink = basic.input.links[0];
+      const link = liveLink?.url.replace(/\/$/, "");
       if (
         prepared.has(basic.legacyId) ||
-        (index >= rows.length && link && seenLinks.has(link))
+        (fromDatabase && link && seenLinks.has(link))
       ) {
         report.duplicates++;
         continue;
@@ -248,10 +289,14 @@ export async function migrate(
       if (usedSlugs.has(originalSlug))
         basic.input.slug = `${originalSlug}-${basic.legacyId.slice(-8)}`;
       if (usedSlugs.has(basic.input.slug)) throw new Error("Duplicate slug");
-      const item = await validate(basic);
+      const current =
+        link && !fromDatabase ? currentProjects.get(link) : undefined;
+      if (liveLink && current) liveLink.url = current.url;
+      const item = await validate(basic, current?.preview);
       prepared.set(item.legacyId, item);
       usedSlugs.add(item.input.slug);
       if (link) seenLinks.add(link);
+      if (current) seenLinks.add(current.url.replace(/\/$/, ""));
       report.validated++;
     } catch {
       report.issues.push({
@@ -357,7 +402,16 @@ export async function migrate(
   return report;
 }
 
-async function validate(entry: ReturnType<typeof normalize>) {
+async function validate(entry: ReturnType<typeof normalize>, preview?: string) {
   projectType.parse(entry.input);
-  return { ...entry, image: await migrationImage(entry.previewImage) };
+  const image = preview
+    ? await prepareMedia(
+        await readFile(
+          new URL(`../assets/Projects Preview/${preview}`, import.meta.url),
+        ),
+        preview,
+        "image/webp",
+      )
+    : await migrationImage(entry.previewImage);
+  return { ...entry, image };
 }
